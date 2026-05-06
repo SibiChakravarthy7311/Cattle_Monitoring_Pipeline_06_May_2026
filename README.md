@@ -1,8 +1,18 @@
-# Cattle Monitoring Pipeline
+# 🐄 DairyCow-SNA
+
+AI + Computer Vision Pipeline for Social Network Analysis of Dairy Cows
 
 ## Overview
 
-This project is a full cattle interaction pipeline. At a high level, the pipeline does all of the following:
+DairyCow-SNA is an open-source AI pipeline that detects, tracks, and interprets the social behavior of dairy cows using computer vision and machine learning.
+
+It integrates YOLOv11-style detection workflows, ByteTrack, and ZebraPose-derived pose models to identify cows, estimate keypoints, and infer interactions, generating digital social profiles for each animal.
+
+The goal is to advance precision livestock management and improve animal welfare through data-driven behavioral insights.
+
+This repository version is a GitHub-pushable packaging of the full cattle interaction pipeline derived from `Interaction_Tracker_2.py`.
+
+At a high level, the packaged pipeline does all of the following:
 
 - object detection
 - multi-object tracking with ByteTrack
@@ -16,6 +26,24 @@ This project is a full cattle interaction pipeline. At a high level, the pipelin
 The packaged project is intended to be portable across Linux and Windows.
 The runtime code is included in the repository, while the large model binaries are intentionally kept outside GitHub and must be downloaded separately.
 
+## Core Modules
+
+| Module | Purpose |
+| --- | --- |
+| Object Detection Training | Trains YOLO-based models on barn environments to locate individual cows. |
+| ByteTrack Optimization | Optimizes multi-object tracking with Kalman smoothing for ID consistency. |
+| Object Identification | Recognizes individual cows via re-identification classification. |
+| ZebraPose Keypoint Detection | Detects cow body keypoints for posture and movement tracking. |
+| YOLO Keypoint Detection | Alternate pose model path for custom cow keypoint detection workflows. |
+| Interaction Inference | Uses temporal keypoint distances and learned classifiers to identify interaction types such as affiliative, neutral, and aggressive behavior. |
+| Cattle Monitoring Main Pipeline | Integrates all modules and produces downstream behavioral and social-network-ready outputs. |
+
+## Workflow
+
+Detection -> Tracking -> Identification -> Keypoint Detection -> Interaction Inference -> Social Network Graphs
+
+Each cow becomes a node in a dynamic social graph, and interactions form edges weighted by frequency and duration.
+
 ## What Is Included
 
 Project root contents:
@@ -28,6 +56,8 @@ Project root contents:
   Default location for output run folders.
 - `models/`
   Required model directory. In this GitHub-pushable version, the large model files are not committed and must be downloaded separately.
+- `Beyond_Proximity_Dataset/`
+  Reference folder for the public sample dataset download location and expected structure.
 - `vendor/ByteTrack/`
   Vendored ByteTrack runtime code.
 - `vendor/ZebraPoseViTPose/`
@@ -41,9 +71,11 @@ Project root contents:
 - `requirements_windows.txt`
   Windows-oriented Python requirements.
 
-## Required Model Files
+## Model Weights
 
-The following files are required under `models/`:
+Model files are stored externally due to GitHub size limits.
+
+This packaged project expects the following required files under `models/`:
 
 - `Object_Detection_Trained_Model.pt`
 - `Identification_Model_Trained.pt`
@@ -54,11 +86,33 @@ The following files are required under `models/`:
 
 These files are not stored in the GitHub-pushable version of the repository.
 
-Download them from:
+Download them from this Google Drive folder:
 
 https://drive.google.com/drive/folders/1im99sooJqAi70oieGIO0xhpFePfS0qoD?usp=sharing
 
 After downloading, place them directly into the `models/` folder.
+
+## Sample Dataset
+
+Sample data from the Beyond Proximity dataset is also stored externally and is not committed into this GitHub repository.
+
+Download the sample dataset from this Google Drive folder:
+
+https://drive.google.com/drive/folders/1sP_RqsjEJuXkHw8UJ1wP3fz_waFQeCyj?usp=sharing
+
+The external sample dataset currently contains these top-level directories:
+
+- `Interaction_Feature_Keypoint`
+- `Keypoint_Detection`
+- `Videos`
+
+If you want the local project layout to mirror the referenced dataset name, place the downloaded contents under:
+
+- `./Beyond_Proximity_Dataset/Interaction_Feature_Keypoint`
+- `./Beyond_Proximity_Dataset/Keypoint_Detection`
+- `./Beyond_Proximity_Dataset/Videos`
+
+The repository includes a placeholder `Beyond_Proximity_Dataset/README.md` so the sample dataset is clearly referenced inside GitHub without storing the data itself in version control.
 
 ## Default Project Behavior
 
@@ -101,10 +155,11 @@ By default, the runner scans the chosen input directory and processes all suppor
 The normal workflow is:
 
 1. Download the model files into `models/`.
-2. Set up the Python environment.
-3. Put videos into `inputs/` or pass specific video paths with `--video`.
-4. Run `run_full_interaction_pipeline.py`.
-5. Read the results from a new numbered folder under `outputs/`.
+2. Optionally download the public sample dataset into `Beyond_Proximity_Dataset/`.
+3. Set up the Python environment.
+4. Put videos into `inputs/` or pass specific video paths with `--video`.
+5. Run `run_full_interaction_pipeline.py`.
+6. Read the results from a new numbered folder under `outputs/`.
 
 ## Linux Setup
 
@@ -437,6 +492,17 @@ Annotated output video, unless `--disable-annotated-video` is used.
 
 The code supports this file, but it is disabled by default because `SAVE_KEYPOINTS_CSV = False` in the runner.
 
+## Referenced External Assets
+
+The repository intentionally references, rather than stores, two large external asset bundles:
+
+- model weights:
+  https://drive.google.com/drive/folders/1im99sooJqAi70oieGIO0xhpFePfS0qoD?usp=sharing
+- sample Beyond Proximity dataset:
+  https://drive.google.com/drive/folders/1sP_RqsjEJuXkHw8UJ1wP3fz_waFQeCyj?usp=sharing
+
+This keeps the GitHub repository lightweight while still documenting how to reconstruct the runnable environment and sample-data layout.
+
 ## Important Runtime Notes
 
 - The runner creates a fresh numbered output folder on each run instead of overwriting the last run automatically.
@@ -454,6 +520,38 @@ The code supports this file, but it is disabled by default because `SAVE_KEYPOIN
 - The Windows path is more manual and riskier than the Linux path because packages like `mmcv-full` can be sensitive to Python, Torch, and platform combinations.
 - The vendored pose stack is older and depends on the matching `mmcv-full` / Torch family specified by the bootstrap scripts.
 
+## Data Policy
+
+Full cow video datasets are restricted and are not published online in this repository.
+
+- only project code, configuration, and lightweight examples should be shared here
+- model files are hosted externally due to GitHub size limits
+- the publicly shared Beyond Proximity sample dataset is referenced externally through Google Drive rather than committed into Git
+- any third-party or human data from external sources should remain removed for copyright and privacy compliance
+
+## Team
+
+- Lead Developer: Sibi Parivendhan
+- Supervisor: Dr. Suresh Raja Neethirajan, Dalhousie University
+
+## License
+
+This project is licensed under the Apache 2.0 License.
+
+See the `LICENSE` file for details if it is included in the target repository.
+
+## Research Links
+
+- MooAnalytica Research Group: https://mooanalytica.com
+- Dalhousie Faculty of Agriculture and Computer Science:
+  https://www.dal.ca/faculty/computerscience/faculty-staff/Suresh-Raja-Neethirajan.html
+
+## Citation
+
+If you use this work, please cite:
+
+S. Parivendan, K. Sailunaz, S. Neethirajan (2025). DairyCow-SNA: AI-Enabled Social Network Analysis of Dairy Cows.
+
 ## Recommended First Validation
 
 Before running a large batch, do a quick smoke test:
@@ -469,6 +567,7 @@ Before running a large batch, do a quick smoke test:
 If the environment is already set up, the common usage is exactly this:
 
 1. Download the required model files into `models/`.
-2. Put videos into `inputs/`.
-3. Run `run_full_interaction_pipeline.py`.
-4. Read the results from the newest numbered folder under `outputs/`.
+2. Optionally download the public sample dataset into `Beyond_Proximity_Dataset/`.
+3. Put videos into `inputs/` or select files from the downloaded sample dataset.
+4. Run `run_full_interaction_pipeline.py`.
+5. Read the results from the newest numbered folder under `outputs/`.
