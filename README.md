@@ -2,9 +2,7 @@
 
 ## Overview
 
-This project is a GitHub-pushable packaging of the full cattle interaction pipeline derived from `Interaction_Tracker_2.py`.
-
-At a high level, the pipeline does all of the following:
+This project is a full cattle interaction pipeline. At a high level, the pipeline does all of the following:
 
 - object detection
 - multi-object tracking with ByteTrack
